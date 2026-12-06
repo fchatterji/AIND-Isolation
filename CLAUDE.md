@@ -26,4 +26,4 @@ Udacity AI Nanodegree project (2018): adversarial search agents (minimax, alpha-
 - Keep the algorithms and the project's purpose. Don't rewrite the search or change the game rules.
 - Leave `isoviz/` third-party files as they are. Keep the Udacity and chessboard.js license notices.
 - Public repo: no secrets or personal data.
-- Default branch is `master`. Commit on it and push. Never force-push.
+- Default branch is `main`. Commit on it and push. Never force-push.

@@ -72,7 +72,7 @@ The tests cover:
   - Iterative deepening searches increasing depths.
   - A legal move is returned in lost positions and on immediate timeout.
 
-CI (`.github/workflows/ci.yml`) runs `uv sync --locked`, ruff and pytest on pushes and pull requests to `master`.
+CI (`.github/workflows/ci.yml`) runs `uv sync --locked`, ruff and pytest on pushes and pull requests to `main`.
 
 ## Notes
 - **What was broken when revived (2026):** the code still ran on Python 3, but:
@@ -83,4 +83,4 @@ CI (`.github/workflows/ci.yml`) runs `uv sync --locked`, ruff and pytest on push
 - **Timeouts:** the tournament measures wall-clock time. On a busy machine the OS can pause the process for 20 ms or more, longer than the agents' 10 ms safety margin (`TIMER_THRESHOLD`). Some games are then lost on "timeout". The tests don't depend on timing.
 - The original assignment asked for `heuristic_analysis.pdf` and `research_review.pdf` reports. They were never written and are not in this repo.
 - **License:** MIT (see `LICENSE`). The starter code (`isolation/`, `sample_players.py`, `tournament.py`, the agent templates and docstrings) is from [udacity/AIND-Isolation](https://github.com/udacity/AIND-Isolation), MIT-licensed, Copyright (c) 2017 Udacity, Inc. Its notice is kept in `LICENSE`. `isoviz/` bundles chessboard.js (MIT, Chris Oakman, see `isoviz/LICENSE.txt`), jQuery 1.10.1 and JSON3, each with its license header.
-- The default branch is `master`, as in the original repo.
+- The default branch is `main` (renamed from `master` in 2026).
