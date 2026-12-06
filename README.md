@@ -1,140 +1,86 @@
+# AIND Isolation
 
-# Build a Game-playing Agent
+A game-playing agent for knight-move Isolation using minimax, alpha-beta pruning and iterative deepening, built for the Udacity Artificial Intelligence Nanodegree (2017-2018).
 
 ![Example game of isolation](viz.gif)
 
-## Synopsis
+## Status
+Done. Coursework from early 2018, revived in 2026 to run on Python 3.12 with uv, pytest, ruff and CI. Minimax, alpha-beta and iterative deepening are implemented; the three `custom_score*` heuristics were never developed beyond "count my legal moves".
 
-In this project, students will develop an adversarial search agent to play the game "Isolation".  Isolation is a deterministic, two-player game of perfect information in which the players alternate turns moving a single piece from one cell to another on a board.  Whenever either player occupies a cell, that cell becomes blocked for the remainder of the game.  The first player with no remaining legal moves loses, and the opponent is declared the winner.  These rules are implemented in the `isolation.Board` class provided in the repository. 
+## Quick start
+Requires [uv](https://docs.astral.sh/uv/). uv installs the pinned Python (3.12) itself.
 
-This project uses a version of Isolation where each agent is restricted to L-shaped movements (like a knight in chess) on a rectangular grid (like a chess or checkerboard).  The agents can move to any open cell on the board that is 2-rows and 1-column or 2-columns and 1-row away from their current position on the board. Movements are blocked at the edges of the board (the board does not wrap around), however, the player can "jump" blocked or occupied spaces (just like a knight in chess).
+```powershell
+uv sync
+uv run python sample_players.py   # play one demo game (Random vs Greedy) and print the board
+uv run pytest                     # run the tests
+```
 
-Additionally, agents will have a fixed time limit each turn to search for the best move and respond.  If the time limit expires during a player's turn, that player forfeits the match, and the opponent wins.
+## Usage
+Isolation is a two-player game on a 7x7 board. Players move like a knight in chess; every square a player has visited is blocked for the rest of the game. A player with no legal move loses, and each move has a time limit (150 ms by default).
 
-Students only need to modify code in the `game_agent.py` file to complete the project.  Additional files include example Player and evaluation functions, the game board class, and a template to develop local unit tests.  
+- `game_agent.py`: the agents.
+  - `MinimaxPlayer`: fixed-depth minimax search (default depth 3).
+  - `AlphaBetaPlayer`: alpha-beta pruning with iterative deepening. It searches depth 1, 2, 3... until the move timer is about to run out, then returns the best move from the last search it finished.
+  - `custom_score`, `custom_score_2`, `custom_score_3`: heuristics for the Student agents (all currently return the player's number of legal moves).
+- `sample_players.py`: baseline players (`RandomPlayer`, `GreedyPlayer`, `HumanPlayer`) and heuristics (`null_score`, `open_move_score`, `improved_score`, `center_score`).
+- `tournament.py`: round-robin tournament. Four alpha-beta agents (`AB_Improved` plus one per custom heuristic) each play 5 matches against 7 opponents. Every match is played from both sides from a random opening. It prints win rates and takes several minutes:
 
+  ```powershell
+  uv run python tournament.py
+  ```
 
-## Instructions
+- Play against an agent in the terminal (`HumanPlayer` prompts for a move index):
 
-In order to complete the Isolation project, students must submit code that passes all test cases for the required functions in `game_agent.py` and complete a report as specified in the rubric.  Students can submit using the [Udacity Project Assistant]() command line utility.  Students will receive feedback on test case success/failure after each submission.
+  ```powershell
+  uv run python -c "from isolation import Board; from sample_players import HumanPlayer; from game_agent import MinimaxPlayer; print(Board(HumanPlayer(), MinimaxPlayer()).play(time_limit=float('inf')))"
+  ```
 
-Students must implement the following functions:
+  The time limit is disabled so the human isn't timed out. Don't use `AlphaBetaPlayer` here: its iterative deepening only stops when the timer runs out, so with no time limit it never returns.
+- Game replay viewer (`isoviz/`): serve the folder locally, then open `http://localhost:8000/isoviz/display.html` yourself and paste a move history (the list returned by `Board.play()`):
 
-- `MinimaxPlayer.minimax()`: implement minimax search
-- `AlphaBetaPlayer.alphabeta()`: implement minimax search with alpha-beta pruning
-- `AlphaBetaPlayer.get_move()`: implement iterative deepening search
-- `custom_score()`: implement your own best position evaluation heuristic
-- `custom_score_2()`: implement your own alternate position evaluation heuristic
-- `custom_score_3()`: implement your own alternate position evaluation heuristic
+  ```powershell
+  uv run python -m http.server 8000
+  ```
 
-You may write or modify code within each file (but you must maintain compatibility with the function signatures provided).  You may add other classes, functions, etc., as needed, but it is not required.
+## Project structure
+```
+game_agent.py        Minimax / alpha-beta agents and the custom heuristics
+sample_players.py    Baseline players and heuristics, plus a demo game when run directly
+tournament.py        Round-robin tournament against the baseline agents
+isolation/           Board class: rules, legal moves, play loop (Udacity starter code)
+isoviz/              Static replay viewer (chessboard.js, jQuery, JSON3)
+tests/               pytest suite
+viz.gif              Example game animation
+```
 
-The Project Assistant sandbox for this project places some restrictions on the modules available and blocks calls to some of the standard library functions.  In general, standard library functions that introspect code running in the sandbox are blocked, and the PA only allows the following modules `random`, `numpy`, `scipy`, `sklearn`, `itertools`, `math`, `heapq`, `collections`, `array`, `copy`, and `operator`. (Modules within these packages are also allowed, e.g., `numpy.random`.)
+## Development
+```powershell
+uv run pytest                                  # tests
+uv run ruff check . ; uv run ruff format --check .   # lint and format check
+uv run ruff format .                           # apply formatting
+```
 
+The tests cover:
+- Board rules: knight moves, blocked squares, win/loss/utility, full games.
+- The sample heuristics and players.
+- The tournament round bookkeeping.
+- The agents:
+  - Minimax and alpha-beta find the optimal move on a Udacity grader case that the first minimax version failed.
+  - Alpha-beta matches the minimax value at depths 1-3.
+  - Both raise `SearchTimeout` when the timer runs out.
+  - Iterative deepening searches increasing depths.
+  - A legal move is returned in lost positions and on immediate timeout.
 
-### Quickstart Guide
+CI (`.github/workflows/ci.yml`) runs `uv sync --locked`, ruff and pytest on pushes and pull requests to `master`.
 
-The following example creates a game and illustrates the basic API.  You can run this example by activating your aind anaconda environment and executing the command `python sample_players.py`
-
-    from isolation import Board
-    from sample_players import RandomPlayer
-    from sample_players import GreedyPlayer
-
-    # create an isolation board (by default 7x7)
-    player1 = RandomPlayer()
-    player2 = GreedyPlayer()
-    game = Board(player1, player2)
-
-    # place player 1 on the board at row 2, column 3, then place player 2 on
-    # the board at row 0, column 5; display the resulting board state.  Note
-    # that the .apply_move() method changes the calling object in-place.
-    game.apply_move((2, 3))
-    game.apply_move((0, 5))
-    print(game.to_string())
-
-    # players take turns moving on the board, so player1 should be next to move
-    assert(player1 == game.active_player)
-
-    # get a list of the legal moves available to the active player
-    print(game.get_legal_moves())
-
-    # get a successor of the current state by making a copy of the board and
-    # applying a move. Notice that this does NOT change the calling object
-    # (unlike .apply_move()).
-    new_game = game.forecast_move((1, 1))
-    assert(new_game.to_string() != game.to_string())
-    print("\nOld state:\n{}".format(game.to_string()))
-    print("\nNew state:\n{}".format(new_game.to_string()))
-
-    # play the remainder of the game automatically -- outcome can be "illegal
-    # move", "timeout", or "forfeit"
-    winner, history, outcome = game.play()
-    print("\nWinner: {}\nOutcome: {}".format(winner, outcome))
-    print(game.to_string())
-    print("Move history:\n{!s}".format(history))
-
-
-### Coding
-
-The steps below outline a suggested process for completing the project -- however, this is just a suggestion to help you get started.
-
-A stub for writing unit tests is provided in the [`test_game_agent.py`](tests/test_game_agent.py) file (no local test cases are provided). In order to run your tests, execute `python -m unittest` command (See the [unittest](https://docs.python.org/3/library/unittest.html#basic-example) module for information on getting started.)
-
-The primary mechanism for testing your code will be the Udacity Project Assistant command line utility.  You can install the Udacity-PA tool by activating your aind anaconda environment, then running `pip install udacity-pa`.  You can submit your code for scoring by running `udacity submit isolation`.  The project assistant server has a collection of unit tests that it will execute on your code, and it will provide feedback on any successes or failures.  You must pass all test cases in the project assistant before you can complete the project by submitting your report for review.
-
-0. Verify that the Udacity-PA tool is installed properly by submitting the project. Run `udacity submit isolation`. (You should see a list of test cases that failed -- that's expected because you haven't implemented any code yet.)
-
-0. Modify the `MinimaxPlayer.minimax()` method to return any legal move for the active player.  Resubmit your code to the project assistant and the minimax interface test should pass.
-
-0. Further modify the `MinimaxPlayer.minimax()` method to implement the full recursive search procedure described in lecture (ref. [AIMA Minimax Decision](https://github.com/aimacode/aima-pseudocode/blob/master/md/Minimax-Decision.md)).  Resubmit your code to the project assistant and both the minimax interface and functional test cases will pass.
-
-0. Start on the alpha beta test cases. Modify the `AlphaBetaPlayer.alphabeta()` method to return any legal move for the active player.  Resubmit your code to the project assistant and the alphabeta interface test should pass.
-
-0. Further modify the `AlphaBetaPlayer.alphabeta()` method to implement the full recursive search procedure described in lecture (ref. [AIMA Alpha-Beta Search](https://github.com/aimacode/aima-pseudocode/blob/master/md/Alpha-Beta-Search.md)).  Resubmit your code to the project assistant and both the alphabeta interface and functional test cases will pass.
-
-0. You can pass the interface test for the `AlphaBetaPlayer.get_move()` function by copying the code from `MinimaxPlayer.get_move()`.  Resubmit your code to the project assistant to see that the `get_move()` interface test case passes.
-
-0. Pass the test_get_move test by modifying `AlphaBetaPlayer.get_move()` to implement Iterative Deepening.  See Also [AIMA Iterative Deepening Search](https://github.com/aimacode/aima-pseudocode/blob/master/md/Iterative-Deepening-Search.md)
-
-0. Finally, pass the heuristic tests by implementing any heuristic in `custom_score()`, `custom_score_2()`, and `custom_score_3()`.  (These test cases only validate the return value type -- it does not check for "correctness" of your heuristic.)  You can see example heuristics in the `sample_players.py` file.
-
-
-### Tournament
-
-The `tournament.py` script is used to evaluate the effectiveness of your custom heuristics.  The script measures relative performance of your agent (named "Student" in the tournament) in a round-robin tournament against several other pre-defined agents.  The Student agent uses time-limited Iterative Deepening along with your custom heuristics.
-
-The performance of time-limited iterative deepening search is hardware dependent (faster hardware is expected to search deeper than slower hardware in the same amount of time).  The script controls for these effects by also measuring the baseline performance of an agent called "ID_Improved" that uses Iterative Deepening and the improved_score heuristic defined in `sample_players.py`.  Your goal is to develop a heuristic such that Student outperforms ID_Improved. (NOTE: This can be _very_ challenging!)
-
-The tournament opponents are listed below. (See also: sample heuristics and players defined in sample_players.py)
-
-- Random: An agent that randomly chooses a move each turn.
-- MM_Open: MinimaxPlayer agent using the open_move_score heuristic with search depth 3
-- MM_Center: MinimaxPlayer agent using the center_score heuristic with search depth 3
-- MM_Improved: MinimaxPlayer agent using the improved_score heuristic with search depth 3
-- AB_Open: AlphaBetaPlayer using iterative deepening alpha-beta search and the open_move_score heuristic
-- AB_Center: AlphaBetaPlayer using iterative deepening alpha-beta search and the center_score heuristic
-- AB_Improved: AlphaBetaPlayer using iterative deepening alpha-beta search and the improved_score heuristic
-
-## Submission
-
-Before submitting your solution to a reviewer, you are required to submit your project to Udacity's Project Assistant, which will provide some initial feedback.
-
-Please see the instructions in the [AIND-Sudoku](https://github.com/udacity/AIND-Sudoku#submission) project repository for installation and setup instructions. 
-
-To submit your code to the project assistant, run `udacity submit isolation` from within the top-level directory of this project. You will be prompted for a username and password. If you login using google or facebook, follow the [instructions for using a jwt](https://project-assistant.udacity.com/faq).
-
-This process will create a zipfile in your top-level directory named `isolation-<id>.zip`. This is the file that you should submit to the Udacity reviews system.
-
-
-## Game Visualization
-
-The `isoviz` folder contains a modified version of chessboard.js that can animate games played on a 7x7 board.  In order to use the board, you must run a local webserver by running `python -m http.server 8000` from your project directory (you can replace 8000 with another port number if that one is unavailable), then open your browser to `http://localhost:8000` and navigate to the `/isoviz/display.html` page.  Enter the move history of an isolation match (i.e., the array returned by the Board.play() method) into the text area and run the match.  Refresh the page to run a different game.  (Feel free to submit pull requests with improvements to isoviz.)
-
-
-## PvP Competition
-
-Once your project has been reviewed and accepted by meeting all requirements of the rubric, you are invited to complete the `competition_agent.py` file using any combination of techniques and improvements from lectures or online, and then submit it to compete in a tournament against other students from your cohort and past cohort champions.  Additional details (official rules, submission deadline, etc.) will be provided separately.
-
-The competition agent can be submitted using the Udacity project assistant:
-
-    udacity submit isolation-pvp
+## Notes
+- **What was broken when revived (2026):** the code still ran on Python 3, but:
+  - `Board.utility`'s docstring caused a `SyntaxWarning` (invalid escape sequence) on Python 3.12+.
+  - `minimax()`, `alphabeta()` and `get_move()` returned `(-1, -1)` in lost positions or when time ran out during the first search depth. The agent then forfeited the game even though it still had legal moves. They now fall back to the first legal move.
+  - The only test was Udacity's template, which made no assertions.
+- **Removed:** the Udacity Project Assistant submission config (`.udacity-pa/`, the `udacity submit` CLI no longer works), the unimplemented optional PvP stub `competition_agent.py`, and an old grader report JSON. The grader's failing board position became a regression test.
+- **Timeouts:** the tournament measures wall-clock time. On a busy machine the OS can pause the process for 20 ms or more, longer than the agents' 10 ms safety margin (`TIMER_THRESHOLD`). Some games are then lost on "timeout". The tests don't depend on timing.
+- The original assignment asked for `heuristic_analysis.pdf` and `research_review.pdf` reports. They were never written and are not in this repo.
+- **License:** MIT (see `LICENSE`). The starter code (`isolation/`, `sample_players.py`, `tournament.py`, the agent templates and docstrings) is from [udacity/AIND-Isolation](https://github.com/udacity/AIND-Isolation), MIT-licensed, Copyright (c) 2017 Udacity, Inc. Its notice is kept in `LICENSE`. `isoviz/` bundles chessboard.js (MIT, Chris Oakman, see `isoviz/LICENSE.txt`), jQuery 1.10.1 and JSON3, each with its license header.
+- The default branch is `master`, as in the original repo.
