@@ -129,13 +129,20 @@ def test_iterative_deepening_searches_increasing_depths():
     assert move in board.get_legal_moves()
 
 
-def test_alphabeta_player_plays_full_game_without_forfeit():
+def test_alphabeta_player_plays_full_game_with_legal_moves():
+    # time_left() counts down per call instead of using the wall clock, so
+    # iterative deepening is cut off deterministically, even on a busy machine.
     agent, opponent = AlphaBetaPlayer(score_fn=improved_score), RandomPlayer()
     board = opening_position(agent, opponent)
-    winner, history, outcome = board.play(time_limit=50)
-    assert winner in (agent, opponent)
-    assert outcome != "forfeit"
-    assert history
+    while legal_moves := board.get_legal_moves():
+        if board.active_player is agent:
+            budget = iter(range(2000, -1, -1))
+            move = agent.get_move(board.copy(), lambda: next(budget, -1))
+        else:
+            move = opponent.get_move(board, never_times_out)
+        assert move in legal_moves
+        board.apply_move(move)
+    assert board.is_winner(agent) or board.is_winner(opponent)
 
 
 @pytest.mark.parametrize(
