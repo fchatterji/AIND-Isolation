@@ -7,6 +7,7 @@ You MAY use and modify this class, however ALL function signatures must
 remain compatible with the defaults provided, and none of your changes will
 be available to project reviewers.
 """
+
 import random
 import timeit
 from copy import copy
@@ -34,6 +35,7 @@ class Board(object):
     height : int (optional)
         The number of rows that the board should have.
     """
+
     BLANK = 0
     NOT_MOVED = None
 
@@ -91,7 +93,7 @@ class Board(object):
         raise RuntimeError("`player` must be an object registered as a player in the current game.")
 
     def copy(self):
-        """ Return a deep copy of the current board. """
+        """Return a deep copy of the current board."""
         new_board = Board(self._player_1, self._player_2, width=self.width, height=self.height)
         new_board.move_count = self.move_count
         new_board._active_player = self._active_player
@@ -133,14 +135,20 @@ class Board(object):
             Returns True if the move is legal, False otherwise
         """
         idx = move[0] + move[1] * self.height
-        return (0 <= move[0] < self.height and 0 <= move[1] < self.width and
-                self._board_state[idx] == Board.BLANK)
+        return (
+            0 <= move[0] < self.height
+            and 0 <= move[1] < self.width
+            and self._board_state[idx] == Board.BLANK
+        )
 
     def get_blank_spaces(self):
-        """Return a list of the locations that are still available on the board.
-        """
-        return [(i, j) for j in range(self.width) for i in range(self.height)
-                if self._board_state[i + j * self.height] == Board.BLANK]
+        """Return a list of the locations that are still available on the board."""
+        return [
+            (i, j)
+            for j in range(self.width)
+            for i in range(self.height)
+            if self._board_state[i + j * self.height] == Board.BLANK
+        ]
 
     def get_player_location(self, player):
         """Find the current location of the specified player on the board.
@@ -165,8 +173,7 @@ class Board(object):
                 return Board.NOT_MOVED
             idx = self._board_state[-2]
         else:
-            raise RuntimeError(
-                "Invalid player in get_player_location: {}".format(player))
+            raise RuntimeError("Invalid player in get_player_location: {}".format(player))
         w = idx // self.height
         h = idx % self.height
         return (h, w)
@@ -208,11 +215,11 @@ class Board(object):
         self.move_count += 1
 
     def is_winner(self, player):
-        """ Test whether the specified player has won the game. """
+        """Test whether the specified player has won the game."""
         return player == self._inactive_player and not self.get_legal_moves(self._active_player)
 
     def is_loser(self, player):
-        """ Test whether the specified player has lost the game. """
+        """Test whether the specified player has lost the game."""
         return player == self._active_player and not self.get_legal_moves(self._active_player)
 
     def utility(self, player):
@@ -238,14 +245,13 @@ class Board(object):
             otherwise.
         """
         if not self.get_legal_moves(self._active_player):
-
             if player == self._inactive_player:
                 return float("inf")
 
             if player == self._active_player:
                 return float("-inf")
 
-        return 0.
+        return 0.0
 
     def __get_moves(self, loc):
         """Generate the list of possible moves for an L-shaped motion (like a
@@ -255,10 +261,10 @@ class Board(object):
             return self.get_blank_spaces()
 
         r, c = loc
-        directions = [(-2, -1), (-2, 1), (-1, -2), (-1, 2),
-                      (1, -2), (1, 2), (2, -1), (2, 1)]
-        valid_moves = [(r + dr, c + dc) for dr, dc in directions
-                       if self.move_is_legal((r + dr, c + dc))]
+        directions = [(-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1)]
+        valid_moves = [
+            (r + dr, c + dc) for dr, dc in directions if self.move_is_legal((r + dr, c + dc))
+        ]
         random.shuffle(valid_moves)
         return valid_moves
 
@@ -266,7 +272,7 @@ class Board(object):
         """DEPRECATED - use Board.to_string()"""
         return self.to_string()
 
-    def to_string(self, symbols=['1', '2']):
+    def to_string(self, symbols=["1", "2"]):
         """Generate a string representation of the current game state, marking
         the location of each player and indicating which cells have been
         blocked, and which remain open.
@@ -277,21 +283,21 @@ class Board(object):
         col_margin = len(str(self.height - 1)) + 1
         prefix = "{:<" + "{}".format(col_margin) + "}"
         offset = " " * (col_margin + 3)
-        out = offset + '   '.join(map(str, range(self.width))) + '\n\r'
+        out = offset + "   ".join(map(str, range(self.width))) + "\n\r"
         for i in range(self.height):
-            out += prefix.format(i) + ' | '
+            out += prefix.format(i) + " | "
             for j in range(self.width):
                 idx = i + j * self.height
                 if not self._board_state[idx]:
-                    out += ' '
+                    out += " "
                 elif p1_loc == idx:
                     out += symbols[0]
                 elif p2_loc == idx:
                     out += symbols[1]
                 else:
-                    out += '-'
-                out += ' | '
-            out += '\n\r'
+                    out += "-"
+                out += " | "
+            out += "\n\r"
 
         return out
 
@@ -317,12 +323,11 @@ class Board(object):
         time_millis = lambda: 1000 * timeit.default_timer()
 
         while True:
-
             legal_player_moves = self.get_legal_moves()
             game_copy = self.copy()
 
             move_start = time_millis()
-            time_left = lambda : time_limit - (time_millis() - move_start)
+            time_left = lambda: time_limit - (time_millis() - move_start)
             curr_move = self._active_player.get_move(game_copy, time_left)
             move_end = time_left()
 

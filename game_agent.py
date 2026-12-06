@@ -2,11 +2,13 @@
 test your agent's strength against a set of known agents using tournament.py
 and include the results in your report.
 """
+
 import random
 
 
 class SearchTimeout(Exception):
-    """Subclass base exception for code clarity. """
+    """Subclass base exception for code clarity."""
+
     pass
 
 
@@ -109,7 +111,8 @@ class IsolationPlayer:
         positive value large enough to allow the function to return before the
         timer expires.
     """
-    def __init__(self, search_depth=3, score_fn=custom_score, timeout=10.):
+
+    def __init__(self, search_depth=3, score_fn=custom_score, timeout=10.0):
         self.search_depth = search_depth
         self.score = score_fn
         self.time_left = None
@@ -226,7 +229,6 @@ class MinimaxPlayer(IsolationPlayer):
 
         return best_move
 
-
     def min_value(self, game, depth):
 
         if self.time_left() < self.TIMER_THRESHOLD:
@@ -252,6 +254,7 @@ class MinimaxPlayer(IsolationPlayer):
         for move in game.get_legal_moves():
             value = max(value, self.min_value(game.forecast_move(move), depth - 1))
         return value
+
 
 class AlphaBetaPlayer(IsolationPlayer):
     """Game-playing agent that chooses a move using iterative deepening minimax

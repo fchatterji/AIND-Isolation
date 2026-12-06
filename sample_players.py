@@ -36,7 +36,7 @@ def null_score(game, player):
     if game.is_winner(player):
         return float("inf")
 
-    return 0.
+    return 0.0
 
 
 def open_move_score(game, player):
@@ -128,12 +128,12 @@ def center_score(game, player):
     if game.is_winner(player):
         return float("inf")
 
-    w, h = game.width / 2., game.height / 2.
+    w, h = game.width / 2.0, game.height / 2.0
     y, x = game.get_player_location(player)
-    return float((h - y)**2 + (w - x)**2)
+    return float((h - y) ** 2 + (w - x) ** 2)
 
 
-class RandomPlayer():
+class RandomPlayer:
     """Player that chooses a move randomly."""
 
     def get_move(self, game, time_left):
@@ -162,7 +162,7 @@ class RandomPlayer():
         return legal_moves[randint(0, len(legal_moves) - 1)]
 
 
-class GreedyPlayer():
+class GreedyPlayer:
     """Player that chooses next move to maximize heuristic score. This is
     equivalent to a minimax search agent with a search depth of one.
     """
@@ -199,7 +199,7 @@ class GreedyPlayer():
         return move
 
 
-class HumanPlayer():
+class HumanPlayer:
     """Player that chooses a move according to user's input."""
 
     def get_move(self, game, time_left):
@@ -234,20 +234,20 @@ class HumanPlayer():
         if not legal_moves:
             return (-1, -1)
 
-        print(game.to_string()) #display the board for the human player
-        print(('\t'.join(['[%d] %s' % (i, str(move)) for i, move in enumerate(legal_moves)])))
+        print(game.to_string())  # display the board for the human player
+        print(("\t".join(["[%d] %s" % (i, str(move)) for i, move in enumerate(legal_moves)])))
 
         valid_choice = False
         while not valid_choice:
             try:
-                index = int(input('Select move index:'))
+                index = int(input("Select move index:"))
                 valid_choice = 0 <= index < len(legal_moves)
 
                 if not valid_choice:
-                    print('Illegal move! Try again.')
+                    print("Illegal move! Try again.")
 
             except ValueError:
-                print('Invalid index! Try again.')
+                print("Invalid index! Try again.")
 
         return legal_moves[index]
 
@@ -268,7 +268,7 @@ if __name__ == "__main__":
     print(game.to_string())
 
     # players take turns moving on the board, so player1 should be next to move
-    assert(player1 == game.active_player)
+    assert player1 == game.active_player
 
     # get a list of the legal moves available to the active player
     print(game.get_legal_moves())
@@ -277,7 +277,7 @@ if __name__ == "__main__":
     # applying a move. Notice that this does NOT change the calling object
     # (unlike .apply_move()).
     new_game = game.forecast_move((1, 1))
-    assert(new_game.to_string() != game.to_string())
+    assert new_game.to_string() != game.to_string()
     print("\nOld state:\n{}".format(game.to_string()))
     print("\nNew state:\n{}".format(new_game.to_string()))
 

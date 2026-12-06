@@ -19,3 +19,11 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["isoviz"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
