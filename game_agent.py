@@ -152,9 +152,10 @@ class MinimaxPlayer(IsolationPlayer):
         """
         self.time_left = time_left
 
-        # Initialize the best move so that this function returns something
-        # in case the search fails due to timeout
-        best_move = (-1, -1)
+        # Initialize the best move so that this function returns a legal move
+        # (if any) in case the search fails due to timeout
+        legal_moves = game.get_legal_moves()
+        best_move = legal_moves[0] if legal_moves else (-1, -1)
 
         try:
             # The try/except block will automatically catch the exception
@@ -211,9 +212,10 @@ class MinimaxPlayer(IsolationPlayer):
 
         legal_moves = game.get_legal_moves()
 
-        # initialize the best score and best move
+        # initialize the best score and best move; start from the first legal
+        # move so a position where every move loses still returns a legal move
         best_score = float("-inf")
-        best_move = (-1, -1)
+        best_move = legal_moves[0] if legal_moves else (-1, -1)
 
         # for each legal move, implement recursive search
         for move in legal_moves:
@@ -289,9 +291,10 @@ class AlphaBetaPlayer(IsolationPlayer):
         """
         self.time_left = time_left
 
-        # Initialize the best move so that this function returns something
-        # in case the search fails due to timeout
-        best_move = (-1, -1)
+        # Initialize the best move so that this function returns a legal move
+        # (if any) in case the search fails due to timeout
+        legal_moves = game.get_legal_moves()
+        best_move = legal_moves[0] if legal_moves else (-1, -1)
 
         try:
             # The try/except block will automatically catch the exception
@@ -389,9 +392,10 @@ class AlphaBetaPlayer(IsolationPlayer):
 
         legal_moves = game.get_legal_moves()
 
-        # initialize the best score and best move
+        # initialize the best score and best move; start from the first legal
+        # move so a position where every move loses still returns a legal move
         best_score = float("-inf")
-        best_move = (-1, -1)
+        best_move = legal_moves[0] if legal_moves else (-1, -1)
 
         # for each legal move, implement recursive search
         for move in legal_moves:
