@@ -216,7 +216,7 @@ class Board(object):
         return player == self._active_player and not self.get_legal_moves(self._active_player)
 
     def utility(self, player):
-        """Returns the utility of the current game state from the perspective
+        r"""Returns the utility of the current game state from the perspective
         of the specified player.
 
                     /  +infinity,   "player" wins
