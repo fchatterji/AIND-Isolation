@@ -77,7 +77,7 @@ Returns True if the specified player has won the game in the current state, and 
 
 Returns True if the active player can legally make the specified move and False otherwise
 
-### to_string(self, symbols=['1', '2'])
+### to_string(self, symbols=("1", "2"))
 
 Return a string representation of the current board position
 

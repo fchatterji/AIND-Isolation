@@ -137,7 +137,7 @@ def test_alphabeta_player_plays_full_game_with_legal_moves():
     while legal_moves := board.get_legal_moves():
         if board.active_player is agent:
             budget = iter(range(2000, -1, -1))
-            move = agent.get_move(board.copy(), lambda: next(budget, -1))
+            move = agent.get_move(board.copy(), lambda budget=budget: next(budget, -1))
         else:
             move = opponent.get_move(board, never_times_out)
         assert move in legal_moves

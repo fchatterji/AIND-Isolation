@@ -12,15 +12,12 @@ once as the second player.  Randomizing the openings and switching the player
 order corrects for imbalances due to both starting position and initiative.
 """
 
-import itertools
 import random
-import warnings
-
 from collections import namedtuple
 
+from game_agent import AlphaBetaPlayer, MinimaxPlayer, custom_score, custom_score_2, custom_score_3
 from isolation import Board
-from sample_players import RandomPlayer, open_move_score, improved_score, center_score
-from game_agent import MinimaxPlayer, AlphaBetaPlayer, custom_score, custom_score_2, custom_score_3
+from sample_players import RandomPlayer, center_score, improved_score, open_move_score
 
 NUM_MATCHES = 5  # number of matches against each opponent
 TIME_LIMIT = 150  # number of milliseconds before timeout
@@ -88,7 +85,7 @@ def play_matches(cpu_agents, test_agents, num_matches):
 
     print(
         "\n{:^9}{:^13}".format("Match #", "Opponent")
-        + "".join(["{:^13}".format(x[1].name) for x in enumerate(test_agents)])
+        + "".join([f"{x[1].name:^13}" for x in enumerate(test_agents)])
     )
     print(
         "{:^9}{:^13} ".format("", "")
@@ -99,7 +96,7 @@ def play_matches(cpu_agents, test_agents, num_matches):
         wins = {key: 0 for (key, value) in test_agents}
         wins[agent.player] = 0
 
-        print("{!s:^9}{:^13}".format(idx + 1, agent.name), end="", flush=True)
+        print(f"{idx + 1!s:^9}{agent.name:^13}", end="", flush=True)
 
         counts = play_round(agent, test_agents, wins, num_matches)
         total_timeouts += counts[0]
@@ -113,7 +110,7 @@ def play_matches(cpu_agents, test_agents, num_matches):
             " "
             + " ".join(
                 [
-                    "{:^5}| {:^5}".format(round_totals[i], round_totals[i + 1])
+                    f"{round_totals[i]:^5}| {round_totals[i + 1]:^5}"
                     for i in range(0, len(round_totals), 2)
                 ]
             )
@@ -124,7 +121,7 @@ def play_matches(cpu_agents, test_agents, num_matches):
         "{:^9}{:^13}".format("", "Win Rate:")
         + "".join(
             [
-                "{:^13}".format("{:.1f}%".format(100 * total_wins[x[1].player] / total_matches))
+                "{:^13}".format(f"{100 * total_wins[x[1].player] / total_matches:.1f}%")
                 for x in enumerate(test_agents)
             ]
         )

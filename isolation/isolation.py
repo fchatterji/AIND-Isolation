@@ -15,7 +15,7 @@ from copy import copy
 TIME_LIMIT_MILLIS = 150
 
 
-class Board(object):
+class Board:
     """Implement a model for the game Isolation assuming each player moves like
     a knight in chess.
 
@@ -173,7 +173,7 @@ class Board(object):
                 return Board.NOT_MOVED
             idx = self._board_state[-2]
         else:
-            raise RuntimeError("Invalid player in get_player_location: {}".format(player))
+            raise RuntimeError(f"Invalid player in get_player_location: {player}")
         w = idx // self.height
         h = idx % self.height
         return (h, w)
@@ -272,7 +272,7 @@ class Board(object):
         """DEPRECATED - use Board.to_string()"""
         return self.to_string()
 
-    def to_string(self, symbols=["1", "2"]):
+    def to_string(self, symbols=("1", "2")):
         """Generate a string representation of the current game state, marking
         the location of each player and indicating which cells have been
         blocked, and which remain open.
@@ -281,7 +281,7 @@ class Board(object):
         p2_loc = self._board_state[-2]
 
         col_margin = len(str(self.height - 1)) + 1
-        prefix = "{:<" + "{}".format(col_margin) + "}"
+        prefix = "{:<" + str(col_margin) + "}"
         offset = " " * (col_margin + 3)
         out = offset + "   ".join(map(str, range(self.width))) + "\n\r"
         for i in range(self.height):
@@ -320,14 +320,18 @@ class Board(object):
         """
         move_history = []
 
-        time_millis = lambda: 1000 * timeit.default_timer()
+        def time_millis():
+            return 1000 * timeit.default_timer()
 
         while True:
             legal_player_moves = self.get_legal_moves()
             game_copy = self.copy()
 
             move_start = time_millis()
-            time_left = lambda: time_limit - (time_millis() - move_start)
+
+            def time_left(move_start=move_start):
+                return time_limit - (time_millis() - move_start)
+
             curr_move = self._active_player.get_move(game_copy, time_left)
             move_end = time_left()
 

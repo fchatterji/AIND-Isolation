@@ -235,7 +235,7 @@ class HumanPlayer:
             return (-1, -1)
 
         print(game.to_string())  # display the board for the human player
-        print(("\t".join(["[%d] %s" % (i, str(move)) for i, move in enumerate(legal_moves)])))
+        print("\t".join([f"[{i}] {move}" for i, move in enumerate(legal_moves)]))
 
         valid_choice = False
         while not valid_choice:
@@ -278,12 +278,12 @@ if __name__ == "__main__":
     # (unlike .apply_move()).
     new_game = game.forecast_move((1, 1))
     assert new_game.to_string() != game.to_string()
-    print("\nOld state:\n{}".format(game.to_string()))
-    print("\nNew state:\n{}".format(new_game.to_string()))
+    print(f"\nOld state:\n{game.to_string()}")
+    print(f"\nNew state:\n{new_game.to_string()}")
 
     # play the remainder of the game automatically -- outcome can be "illegal
     # move", "timeout", or "forfeit"
     winner, history, outcome = game.play()
-    print("\nWinner: {}\nOutcome: {}".format(winner, outcome))
+    print(f"\nWinner: {winner}\nOutcome: {outcome}")
     print(game.to_string())
-    print("Move history:\n{!s}".format(history))
+    print(f"Move history:\n{history!s}")
